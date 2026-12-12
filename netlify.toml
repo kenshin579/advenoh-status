@@ -1,7 +1,5 @@
+# Cloudflare Workers 로 옮기는 동안 되돌리기용으로 남긴다. 정적 내보내기(out/)로 바뀌어 Next 플러그인 없이 배포한다.
 [build]
   command = "npm run build"
-  publish = ".next"
+  publish = "out"
   ignore = "/bin/bash -c '[[ \"$CONTEXT\" == \"deploy-preview\" ]] && exit 0 || exit 1'"
-
-[[plugins]]
-  package = "@netlify/plugin-nextjs"
