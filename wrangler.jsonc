@@ -1,0 +1,17 @@
+// Cloudflare Workers 정적 자산 설정. 빌드 결과(out)를 그대로 올린다.
+// 배포는 .github/workflows/deploy.yml 이 main 에 push 될 때 한다.
+{
+  "name": "advenoh-status",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    // 없는 주소는 out/404.html 을 404 상태로 돌려준다
+    "not_found_handling": "404-page",
+    // trailingSlash: true 빌드라 폴더/index.html 은 끝 슬래시 주소로 맞춘다
+    "html_handling": "auto-trailing-slash"
+  },
+  // 테스트 주소 <이름>.<계정 하위 이름>.workers.dev
+  "workers_dev": true,
+  // 운영 주소. DNS 레코드(charts external-dns)가 proxied 일 때만 이 Route 로 들어온다.
+  "routes": [{ "pattern": "status.advenoh.pe.kr/*", "zone_name": "advenoh.pe.kr" }]
+}

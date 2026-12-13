@@ -1,0 +1,13 @@
+# 보안 헤더 (예전 next.config.ts headers() 에서 옮김). Cloudflare Workers 와 Netlify 모두 이 파일을 읽는다.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  X-XSS-Protection: 1; mode=block
+
+# Next.js 메타데이터 이미지는 확장자 없는 파일로 나온다. nosniff 때문에 형식을 직접 알려 준다.
+/icon
+  Content-Type: image/png
+/apple-icon
+  Content-Type: image/png
+/opengraph-image
+  Content-Type: image/png
