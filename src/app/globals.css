@@ -126,6 +126,47 @@ body {
   }
 }
 
+/* 관리 화면 서비스 순서: 행 왼쪽 손잡이(끌기·↑↓) */
+.reorder-grip {
+  width: 32px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-dim);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.reorder-grip:hover,
+.reorder-grip:focus-visible {
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.06);
+}
+.reorder-grip:focus-visible {
+  outline-offset: -2px;
+}
+.reorder-grip[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.5;
+}
+.reorder-lifted .reorder-grip {
+  cursor: grabbing;
+  color: var(--color-accent);
+}
+.reorder-shift {
+  transition: transform 150ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reorder-shift {
+    transition: none;
+  }
+}
+
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-panel {
     background: rgba(20, 10, 38, 0.85);

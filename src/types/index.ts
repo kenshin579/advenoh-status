@@ -15,6 +15,8 @@ export interface Service {
   url: string;
   threshold_ms: number;
   created_at: string;
+  // 관리 화면에서 끌어 정한 순서(1부터). 새 서비스는 DB 트리거가 맨 아래 번호를 붙인다.
+  sort_order: number;
 }
 
 export interface ServiceStatusLog {
@@ -73,6 +75,7 @@ export interface DailyStatusSummary {
   services?: {
     name: string;
     url: string;
+    sort_order: number;
   } | null;
 }
 
