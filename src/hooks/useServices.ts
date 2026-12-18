@@ -24,6 +24,8 @@ export function useServices() {
             *,
             service_status_logs(status, timestamp, response_time)
           `)
+          .order('sort_order', { ascending: true })
+          .order('created_at', { ascending: true })
           .order('timestamp', { referencedTable: 'service_status_logs', ascending: false })
           .limit(1, { referencedTable: 'service_status_logs' });
 
@@ -37,6 +39,7 @@ export function useServices() {
             url: service.url,
             threshold_ms: service.threshold_ms,
             created_at: service.created_at,
+            sort_order: service.sort_order,
             currentStatus: latestLog?.status ?? 'OK',
             lastChecked: latestLog?.timestamp ?? null,
             responseTime: latestLog?.response_time ?? null,
@@ -79,7 +82,7 @@ export function useUptimeData(days: number = 90) {
             .from('daily_status_summary')
             .select(`
               *,
-              services:service_id (name, url)
+              services:service_id (name, url, sort_order)
             `)
             .gte('date', startKey)
             .order('date', { ascending: true })
@@ -94,6 +97,10 @@ export function useUptimeData(days: number = 90) {
           }
           dateMap.get(item.date)!.push(item);
         });
+        // 날짜별 목록(이력 페이지 상세)은 관리 화면에서 정한 서비스 순서로 보여 준다
+        const byServiceOrder = (a: DailyStatusSummary, b: DailyStatusSummary) =>
+          (a.services?.sort_order ?? Number.MAX_SAFE_INTEGER) - (b.services?.sort_order ?? Number.MAX_SAFE_INTEGER);
+        dateMap.forEach((items) => items.sort(byServiceOrder));
 
         setData(summaryData);
         setSummaryByDate(dateMap);

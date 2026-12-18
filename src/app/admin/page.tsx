@@ -8,7 +8,8 @@ import DeleteConfirmModal from '@/components/admin/DeleteConfirmModal';
 import type { Service } from '@/types';
 
 export default function AdminServicesPage() {
-  const { services, loading, error, createService, updateService, deleteService, clearError } = useAdminServices();
+  const { services, loading, error, createService, updateService, deleteService, reorderServices, clearError } =
+    useAdminServices();
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingService, setEditingService] = useState<Service | null>(null);
@@ -139,6 +140,7 @@ export default function AdminServicesPage() {
         loading={loading}
         onEdit={handleEdit}
         onDelete={handleDelete}
+        onReorder={reorderServices}
       />
 
       <ServiceFormModal

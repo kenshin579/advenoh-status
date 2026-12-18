@@ -19,7 +19,8 @@ export function useAdminServices() {
       const { data, error: fetchError } = await supabase
         .from('services')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: true });
 
       if (fetchError) throw fetchError;
       setServices(data || []);
@@ -127,6 +128,33 @@ export function useAdminServices() {
     }
   };
 
+  // 순서 변경: 화면 순서를 먼저 바꾸고 전체 순서를 reorder_services 한 번으로 저장한다.
+  // 저장이 실패하면 원래 순서로 되돌려 화면과 DB가 어긋나지 않게 한다.
+  const reorderServices = async (ids: string[]): Promise<boolean> => {
+    const previous = services;
+    const byId = new Map(previous.map((s) => [s.id, s]));
+    const next = ids.flatMap((id, i) => {
+      const service = byId.get(id);
+      return service ? [{ ...service, sort_order: i + 1 }] : [];
+    });
+    setServices(next);
+    setError(null);
+
+    let failure: string | null = null;
+    try {
+      const { error: rpcError } = await supabase.rpc('reorder_services', { ids });
+      if (rpcError) failure = rpcError.message;
+    } catch (err) {
+      failure = err instanceof Error ? err.message : 'unknown error';
+    }
+    if (failure) {
+      setServices(previous);
+      setError(`Failed to save the new order: ${failure}`);
+      return false;
+    }
+    return true;
+  };
+
   useEffect(() => {
     fetchServices();
   }, [fetchServices]);
@@ -138,6 +166,7 @@ export function useAdminServices() {
     createService,
     updateService,
     deleteService,
+    reorderServices,
     refresh: fetchServices,
     clearError: () => setError(null),
   };

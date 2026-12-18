@@ -43,6 +43,11 @@ cd scripts
 uv sync              # Install dependencies
 uv run python health_check.py  # Run health check locally
 uv run pytest              # Unit tests (notifier, health_check)
+
+# Playwright (dev server 를 띄운다). service-reorder.spec.ts 는 Supabase 요청을 모두 mock 하므로
+# NEXT_PUBLIC_SUPABASE_URL/ANON_KEY 는 아무 값이면 된다.
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy \
+  npx playwright test tests/service-reorder.spec.ts
 ```
 
 ## Project Structure
@@ -82,7 +87,8 @@ advenoh-status/
 
 ## Database Tables
 
-- `services` - Monitored service URLs with threshold_ms
+- `services` - Monitored service URLs with threshold_ms and `sort_order` (migration 009). Admin, dashboard and history day detail all list services by `sort_order`; new rows get max + 1 from a trigger (bottom of the list)
+- `reorder_services(ids)` - Admin drag-reorder RPC. Takes every service id in screen order and rewrites `sort_order` 1..n in one transaction; raises (nothing changes) if the list is incomplete or RLS blocks the update
 - `service_status_logs` - One row per health check (FK to services)
 - `daily_status_summary` - Per-service daily counts/worst status/avg response time (KST)
 - `get_status_transitions(since)` - SQL function returning only status-change rows
