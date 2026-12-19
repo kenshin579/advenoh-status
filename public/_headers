@@ -1,4 +1,4 @@
-# 보안 헤더 (예전 next.config.ts headers() 에서 옮김). Cloudflare Workers 와 Netlify 모두 이 파일을 읽는다.
+# 보안 헤더 (예전 next.config.ts headers() 에서 옮김). Cloudflare Workers 정적 자산이 이 파일을 읽는다.
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

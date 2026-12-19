@@ -4,12 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-시스템 서버 모니터링 서비스 - A lightweight monitoring system that checks service health from GitHub Actions, stores results in Supabase, and displays status via a Netlify-hosted static website.
+시스템 서버 모니터링 서비스 - A lightweight monitoring system that checks service health from GitHub Actions, stores results in Supabase, and displays status via a static website on Cloudflare Workers.
 
 ### Architecture
 
 ```
-GitHub Actions (15min cron, 정각 회피) → Supabase DB → Static Web (Netlify)
+GitHub Actions (15min cron, 정각 회피) → Supabase DB → Static Web (Cloudflare Workers)
          ↓
    Telegram Bot + Email (Gmail SMTP) — DOWN/RECOVERED only
 ```
@@ -67,7 +67,7 @@ advenoh-status/
 │   ├── hooks/                           # Custom hooks (useAuth, useServices)
 │   └── types/                           # TypeScript types
 ├── supabase/migrations/                 # DB schema migrations
-└── netlify.toml                         # Netlify config
+└── wrangler.jsonc                       # Cloudflare Workers config (deployed by .github/workflows/deploy.yml on push to main)
 ```
 
 ## Environment Variables
@@ -80,8 +80,9 @@ advenoh-status/
 - `ADVENOH_STATUS_SMTP_HOST` / `ADVENOH_STATUS_SMTP_PORT` - SMTP server (smtp.gmail.com / 587)
 - `ADVENOH_STATUS_SMTP_USER` / `ADVENOH_STATUS_SMTP_PASSWORD` - Gmail account + app password
 - `ADVENOH_STATUS_ALERT_EMAIL_TO` - Alert recipients (comma-separated)
+- `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` - Workers deploy (`deploy.yml`)
 
-### Netlify / Local Development
+### Frontend build (`deploy.yml` secrets) / Local Development
 - `NEXT_PUBLIC_SUPABASE_URL` - Supabase project URL
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` - Supabase anon public key (read only)
 
