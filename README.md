@@ -1,11 +1,11 @@
 # Advenoh Status
 
-시스템 서버 모니터링 서비스 - GitHub Actions에서 서비스 상태를 체크하고, Supabase에 저장하며, Netlify에서 정적 웹사이트로 표시합니다.
+시스템 서버 모니터링 서비스 - GitHub Actions에서 서비스 상태를 체크하고, Supabase에 저장하며, Cloudflare Workers에서 정적 웹사이트로 표시합니다.
 
 ## 아키텍처
 
 ```
-GitHub Actions (매시간 Cron) → Supabase PostgreSQL → Netlify (정적 웹)
+GitHub Actions (매시간 Cron) → Supabase PostgreSQL → Cloudflare Workers (정적 웹)
                                      ↓
                             Slack 알림 (상태 변경 시)
 ```
@@ -17,7 +17,7 @@ GitHub Actions (매시간 Cron) → Supabase PostgreSQL → Netlify (정적 웹)
 | Frontend | Next.js 16, React 19, Tailwind CSS v4, TypeScript |
 | Database | Supabase PostgreSQL (RLS 적용) |
 | Health Check | Python 3.12+, httpx, slack_sdk |
-| Hosting | Netlify (ISR 지원) |
+| Hosting | Cloudflare Workers (정적 내보내기) |
 | CI/CD | GitHub Actions |
 
 ## 주요 기능
@@ -53,7 +53,7 @@ advenoh-status/
 │       ├── supabase.ts       # Supabase 클라이언트
 │       └── dateUtils.ts      # 날짜 유틸리티
 ├── supabase/migrations/      # DB 스키마
-└── netlify.toml              # Netlify 설정
+└── wrangler.jsonc            # Cloudflare Workers 설정
 ```
 
 ## 시작하기
@@ -145,7 +145,7 @@ npm run test:ui   # Playwright UI 모드
 
 ## 배포
 
-- **Frontend**: Netlify에 자동 배포 (main 브랜치 push 시)
+- **Frontend**: Cloudflare Workers에 자동 배포 (main 브랜치 push 시 `.github/workflows/deploy.yml`)
 - **Health Check**: GitHub Actions에서 매시간 자동 실행
 
 ## 라이선스
